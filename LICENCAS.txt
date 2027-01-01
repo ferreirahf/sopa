@@ -1,0 +1,10 @@
+SOPA - créditos de dados
+
+Lista de palavras (words.js)
+  Derivada do dicionário Hunspell de Português (Portugal) do Projeto Natura, Universidade do Minho.
+  Copyright (C) 2006-2009 José João de Almeida, Rui Vilela, Alberto Simões.
+  Licença GPL 2 / LGPL 2.1 / MPL 1.1. http://natura.di.uminho.pt/
+  Alterações: filtrada por tipo e tamanho de palavra, termos impróprios removidos, ordenada por frequência.
+
+Ordenação por frequência
+  wordfreq, de Robyn Speer. Dados sob CC BY-SA 4.0. https://github.com/rspeer/wordfreq
