@@ -92,7 +92,7 @@ function aberto() { let n = 1; while (S.feitos[n]) n++; return n; }
 
 /* ---------- JOGO ---------- */
 let jogo, prog, sel = null, ancora = null, mexeu = false;
-const grelha = $('grelha'), riscos = $('riscos');
+const grelha = $('grelha'), riscos = $('riscos'); let cels = [];
 
 function abrir(n) {
   S.nivel = n; jogo = gerar(n);
@@ -101,7 +101,8 @@ function abrir(n) {
   sel = ancora = null;
   $('tNivel').textContent = 'NÍVEL ' + num(n);
   grelha.style.setProperty('--n', T); riscos.setAttribute('viewBox', `0 0 ${T} ${T}`);
-  grelha.replaceChildren(riscos, ...jogo.G.flat().map(l => { const s = document.createElement('span'); s.textContent = l; return s; }));
+  cels = jogo.G.flat().map(l => { const s = document.createElement('span'); s.textContent = l; return s; });
+  grelha.replaceChildren(riscos, ...cels);
   $('palavras').replaceChildren(...jogo.P.map(p => { const li = document.createElement('li'); li.textContent = p.w; p.li = li; return li; }));
   $('palavras').scrollTop = 0;
   desenhar(); guardar();
@@ -122,12 +123,17 @@ function desenhar() {
   jogo.P.forEach((p, i) => {
     const feita = p.w in prog.f, dica = prog.h[p.w];
     const fr = p.r + p.dr * (p.L.length - 1), fc = p.c + p.dc * (p.L.length - 1);
-    if (feita) els.push(linha({r: p.r, c: p.c, fr, fc}, CORES[i % CORES.length], .8));
+    if (feita) els.push(linha({r: p.r, c: p.c, fr, fc}, CORES[i % CORES.length], .92));
     else if (dica) { els.push(bola(p.r, p.c)); if (dica > 1) els.push(bola(fr, fc)); }
     p.li.className = feita ? 'feita' : dica ? 'pista' : '';
     p.li.style.background = feita ? CORES[i % CORES.length] : '';
   });
-  if (sel) els.push(linha(sel, '#ffc93c', .75));
+  if (sel) els.push(linha(sel, '#ffc93c', .92));
+  // letras escuras por baixo das marcas claras
+  const marcadas = new Set(), marca = (r, c, dr, dc, n) => { for (let i = 0; i < n; i++) marcadas.add((r + dr * i) * T + c + dc * i); };
+  for (const p of jogo.P) if (p.w in prog.f) marca(p.r, p.c, p.dr, p.dc, p.L.length);
+  if (sel) marca(sel.r, sel.c, Math.sign(sel.fr - sel.r), Math.sign(sel.fc - sel.c), Math.max(Math.abs(sel.fr - sel.r), Math.abs(sel.fc - sel.c)) + 1);
+  cels.forEach((s, i) => s.classList.toggle('f', marcadas.has(i)));
   riscos.replaceChildren(...els);
   $('tDia').textContent = S.dia;
   const txt = sel && texto(sel);
