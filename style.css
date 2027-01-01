@@ -12,9 +12,10 @@ h1 img{border-radius:8px;box-shadow:0 0 0 1.5px rgba(255,255,255,.35)}
 h1 small{font-size:15px;font-weight:600;color:#c9d8f7;font-variant-numeric:tabular-nums}
 #jogo{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:10px}
 header{display:flex;align-items:center;gap:8px;flex:none}
-header button{background:var(--fundo);border-radius:22px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px}
-#bNiveis{margin-right:auto;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
-#bInfo{padding:0;width:44px}
+header button{background:var(--fundo);border-radius:22px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px}
+#bNiveis{margin-right:auto;white-space:nowrap;font-size:min(20px,4.7vw);font-weight:800;font-variant-numeric:tabular-nums}
+#bInfo,#bSom{padding:0;width:44px;flex:none}
+#bSom .off,#bSom.mudo .on{display:none}#bSom.mudo .off{display:inline}#bSom.mudo{color:#9fb6e6}
 #tDia{font-size:18px;font-variant-numeric:tabular-nums}
 #prato{flex:none;align-self:center;width:min(100%,calc(100dvh - 330px));min-width:min(100%,300px);background:var(--louca);border-radius:18px;padding:6px;box-shadow:inset 0 0 0 2px var(--louca),inset 0 0 0 4px #8fb0ee}
 #grelha{position:relative;display:grid;grid-template-columns:repeat(var(--n,8),1fr);aspect-ratio:1;container-type:inline-size;touch-action:none;color:var(--tinta)}

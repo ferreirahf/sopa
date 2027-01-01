@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=1.3.0">
 </head>
 <body>
 <main>
@@ -21,6 +21,7 @@
   <header>
     <button id="bNiveis" aria-label="ESCOLHER NÍVEL"><span id="tNivel">NÍVEL 1</span><svg viewBox="0 0 12 8" width="12" aria-hidden="true"><path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="bDica" aria-label="USAR UM DIAMANTE PARA UMA DICA"><svg viewBox="0 0 24 22" width="24" aria-hidden="true"><path d="M6 1h12l5 7-11 13L1 8z" fill="#5fd4f4"/><path d="M6 1 1 8h7zM18 1l5 7h-7z" fill="#a9ebfc"/><path d="M8 8h8l-4 13z" fill="#d9f7ff"/><path d="M12 1 8 8h8z" fill="#fff"/></svg><b id="tDia">5</b></button>
+    <button id="bSom" aria-label="SOM"><svg viewBox="0 0 24 24" width="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5v5h3.7l4.8 4v-13l-4.8 4z" fill="currentColor"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.2a8.2 8.2 0 0 1 0 11.6"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
     <button id="bInfo" aria-label="SOBRE A APLICAÇÃO"><svg viewBox="0 0 24 24" width="24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 11v6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="7.2" r="1.6" fill="currentColor"/></svg></button>
   </header>
   <div id="jogo">
@@ -50,7 +51,6 @@
     <dl><dt>VERSÃO</dt><dd id="iVersao"></dd><dt>AUTOR</dt><dd id="iAutor"></dd><dt>OFFLINE</dt><dd id="iOff"></dd></dl>
     <p id="iMsg" role="status"></p>
     <button id="bForcar" class="cheio">FORÇAR ATUALIZAÇÃO</button>
-    <button id="bSom"></button>
     <p id="iInstalar" hidden>PARA INSTALAR: NO SAFARI, TOCA EM PARTILHAR E DEPOIS EM «ADICIONAR AO ECRÃ PRINCIPAL».</p>
     <small>DICIONÁRIO: PROJETO NATURA, UNIVERSIDADE DO MINHO. FREQUÊNCIAS: WORDFREQ.</small>
     <button class="fecha">FECHAR</button>
@@ -69,7 +69,7 @@
 
 <div id="aviso" role="status"></div>
 <button id="bNova" hidden>NOVA VERSÃO. TOCA PARA ATUALIZAR</button>
-<script src="words.js"></script>
-<script src="app.js"></script>
+<script src="words.js?v=1.3.0"></script>
+<script src="app.js?v=1.3.0"></script>
 </body>
 </html>

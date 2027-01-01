@@ -11,5 +11,5 @@ PWA de sopa de letras em português europeu. Ficheiros estáticos, sem compilaç
 
 ## Lançar uma atualização
 
-Altera os ficheiros e sobe o número `versao` em `version.json`. A app compara-o no arranque e atualiza-se.
+Altera os ficheiros e sobe o número `versao` em `version.json` e os três `?v=` em `index.html` (evitam que o navegador reutilize ficheiros antigos). A app compara-o no arranque e atualiza-se.
 Se criares ficheiros novos, junta-os à lista `ficheiros`.

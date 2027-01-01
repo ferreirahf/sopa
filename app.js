@@ -237,13 +237,44 @@ document.querySelectorAll('.fecha').forEach(b => b.onclick = () => b.closest('di
 /* ---------- SOM ---------- */
 let ac, palmas, tocando;
 function acordar() {
+  if (!S.som) return;
   try {
     ac ||= new (window.AudioContext || window.webkitAudioContext)();
     if (ac.state !== 'running') ac.resume().catch(() => {});
+    tocarMusica();
     palmas ||= fetch('cheer.mp3').then(r => r.arrayBuffer()).then(b => new Promise((s, n) => ac.decodeAudioData(b, s, n))).catch(() => { palmas = null; });
   } catch {}
 }
 addEventListener('pointerup', acordar, true); addEventListener('click', acordar, true);
+/* Música ambiente criada no momento: acordes lentos e notas soltas, sem repetição. */
+const ACORDES = [[174.61, 261.63, 329.63, 392], [146.83, 220, 261.63, 329.63], [116.54, 233.08, 293.66, 349.23], [130.81, 196, 293.66, 329.63]];
+const SOLTAS = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+let musica = null;
+function tocarMusica() {
+  if (musica || !ac || !S.som || document.hidden) return;
+  const saida = ac.createGain(), filtro = ac.createBiquadFilter(), eco = ac.createDelay(1), volta = ac.createGain();
+  filtro.type = 'lowpass'; filtro.frequency.value = 1500; eco.delayTime.value = .55; volta.gain.value = .38;
+  filtro.connect(saida); filtro.connect(eco); eco.connect(volta).connect(eco); eco.connect(saida); saida.connect(ac.destination);
+  saida.gain.setValueAtTime(.0001, ac.currentTime); saida.gain.exponentialRampToValueAtTime(.6, ac.currentTime + 2.5);
+  const som = (f, t, dur, sobe, v, tipo) => {
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = tipo; o.frequency.value = f;
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + sobe); g.gain.setTargetAtTime(.0001, t + Math.max(sobe, dur * .5), dur * .16);
+    o.connect(g).connect(filtro); o.start(t); o.stop(t + dur); o.onended = () => g.disconnect();
+  };
+  const m = musica = {saida, eco, volta, acorde: ac.currentTime + .1, solta: ac.currentTime + 3, i: 0};
+  const marcar = () => {
+    const ate = ac.currentTime + 1.5;
+    while (m.acorde < ate) { for (const f of ACORDES[m.i++ % 4]) { som(f, m.acorde, 13, 3.5, .07, 'triangle'); som(f * 1.003, m.acorde, 13, 4, .05, 'sine'); } m.acorde += 8; }
+    while (m.solta < ate) { const f = SOLTAS[Math.floor(Math.random() * 6)]; som(f, m.solta, 3, .02, .07, 'sine'); m.solta += 1.4 + Math.random() * 3; }
+  };
+  marcar(); m.relogio = setInterval(marcar, 400);
+}
+function volumeMusica(v, s) { if (musica) { const g = musica.saida.gain, t = ac.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(v, t, s); } }
+function pararMusica() {
+  if (!musica) return; const m = musica; volumeMusica(.0001, .12); clearInterval(m.relogio); musica = null;
+  setTimeout(() => { m.saida.disconnect(); m.volta.disconnect(); m.eco.disconnect(); }, 800);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pararMusica(); setTimeout(() => document.hidden && ac?.suspend().catch(() => {}), 500); } else if (ac) acordar(); });
 function nota(i) {
   if (!S.som || !ac) return;
   const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
@@ -255,6 +286,7 @@ async function aplausos() {
   if (!S.som || !ac) return;
   const b = await palmas; if (!b || !$('dFim').open) return;
   tocando = ac.createBufferSource(); tocando.buffer = b; tocando.connect(ac.destination); tocando.start();
+  volumeMusica(.1, .2); tocando.onended = () => volumeMusica(.6, 1);
 }
 
 /* ---------- CONFETES ---------- */
@@ -298,7 +330,7 @@ function avisar(m) { const a = $('aviso'); a.textContent = m; a.classList.add('v
 let info = {nome: 'SOPA', versao: '?', autor: 'HELDER FERREIRA'}, aAtualizar = false, ultima = 0;
 const rede = async (u, v) => {
   const c = new AbortController(), t = setTimeout(() => c.abort(), 20000);
-  try { const r = await fetch(`${u}?net=${v}`, {cache: 'no-store', signal: c.signal}); if (!r.ok) throw Error(u); return new Response(await r.blob(), {headers: {'Content-Type': r.headers.get('Content-Type') || ''}}); }
+  try { const r = await fetch(`${u}?net=${v}`, {cache: 'no-store', signal: c.signal}); if (!r.ok) throw Error(u); return new Response(await r.blob(), {headers: {'Content-Type': r.headers.get('Content-Type') || '', 'Cache-Control': 'no-cache'}}); }
   finally { clearTimeout(t); }
 };
 async function remota() {
@@ -330,10 +362,14 @@ async function procurar(arranque) {
 addEventListener('pointerdown', () => mexeu = true, {capture: true, once: true});
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - ultima > 36e5) procurar(false); });
 
-const textoSom = () => $('bSom').textContent = S.som ? 'SOM: LIGADO' : 'SOM: DESLIGADO';
-$('bSom').onclick = () => { S.som = !S.som; guardar(); textoSom(); };
+const verSom = () => { $('bSom').classList.toggle('mudo', !S.som); $('bSom').setAttribute('aria-pressed', S.som); };
+$('bSom').onclick = () => {
+  S.som = !S.som; guardar(); verSom();
+  if (S.som) acordar(); else { pararMusica(); try { tocando?.stop(); } catch {} }
+};
+verSom();
 $('bInfo').onclick = async () => {
-  $('iNome').textContent = info.nome; $('iVersao').textContent = info.versao; $('iAutor').textContent = info.autor; $('iMsg').textContent = ''; textoSom();
+  $('iNome').textContent = info.nome; $('iVersao').textContent = info.versao; $('iAutor').textContent = info.autor; $('iMsg').textContent = '';
   $('iInstalar').hidden = navigator.standalone !== false;
   let ok = false; try { ok = !!navigator.serviceWorker?.controller && !!await (await caches.open(CACHE)).match('version.json'); } catch {}
   $('iOff').textContent = ok ? 'PRONTO' : 'AINDA NÃO'; $('dInfo').showModal(); document.activeElement?.blur();
@@ -347,7 +383,7 @@ $('bForcar').onclick = async () => {
 /* ---------- ARRANQUE ---------- */
 abrir(Number.isSafeInteger(S.nivel) && S.nivel > 0 ? Math.min(S.nivel, aberto()) : 1);
 (async () => {
-  try { info = await (await fetch('version.json')).json(); $('tVersao').textContent = info.versao; } catch {}
+  try { info = await (await fetch('version.json', {cache: 'no-cache'})).json(); $('tVersao').textContent = info.versao; } catch {}
   try { await navigator.serviceWorker?.register('sw.js', {updateViaCache: 'none'}); } catch {}
   procurar(true);
 })();
