@@ -1,6 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const T = 15, CHAVE = 'sopa.v1', CACHE = 'sopa-app';
+let T = 8; // lado do tabuleiro do nível aberto
+const CHAVE = 'sopa.v1', CACHE = 'sopa-app';
 const CORES = ['#ffd75e', '#9be3b0', '#ffb3a1', '#a8d4ff', '#dcc0ff', '#ffc2e0', '#c9e87a', '#8fe3e0'];
 const MAUS = /PUTA|PUTO|CONA|MERDA|FODA|FODE|CARALHO|PORRA|PILA|PICA|CABRAO|NAZI|CAGA|MIJA|COITO|PENIS/;
 const semAcento = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
@@ -25,16 +26,19 @@ function sorte(seed) {
 const dificuldade = n => 1 - 30 / (29 + n);
 const LETRAS = 'AAAAAAAAAAAAAAEEEEEEEEEEEEIIIIIIOOOOOOOOOOUUUUSSSSSSSRRRRRRRNNNNNDDDDDMMMMTTTTTCCCCLLLPPPVVGGHQBBFFZJX';
 const DIRS = [[0, 1], [1, 0], [1, 1], [-1, 1], [0, -1], [-1, 0], [-1, -1], [1, -1]];
+/* Tabuleiro: 8x8 no início, mais uma linha e coluna a cada 3 níveis, até 15x15. */
+const lado = n => Math.min(15, 8 + Math.floor((n - 1) / 3));
 function gerar(n) {
+  T = lado(n);
   for (let t = 0; ; t++) { const g = tentar(n, t); if (g) return g; }
 }
 function tentar(n, t) {
   const d = dificuldade(n), R = sorte(Math.imul(n, 2654435761) + t * 7919), N = PALAVRAS.length;
-  const quantas = 8 + Math.round(12 * d);
+  const quantas = Math.min(8 + Math.round(12 * d), T < 15 ? Math.round(T * T * .08) : 20);
   const pesos = [1, 1, Math.min(1, .05 + d * 3), d * 2, d * 1.6, d * 1.6, d * 1.5, d * 1.5].map((p, i) => i > 2 && n < 3 ? 0 : p);
   const soma = pesos.reduce((a, b) => a + b);
   const de = Math.floor(N * .72 * d ** 1.3), ate = Math.min(N, de + 700 + Math.floor(N * .25 * d));
-  const min = d < .15 ? 5 : 4, max = 8 + Math.round(3 * d), curta = d * .6;
+  const min = 4, max = Math.min(T - 1, 8 + Math.round(3 * d)), curta = d * .6;
   const G = Array.from({length: T}, () => Array(T).fill('')), P = [];
   for (let k = 0; P.length < quantas; k++) {
     if (k > 3000) return null;
@@ -88,8 +92,7 @@ function aberto() { let n = 1; while (S.feitos[n]) n++; return n; }
 
 /* ---------- JOGO ---------- */
 let jogo, prog, sel = null, ancora = null, mexeu = false;
-const grelha = $('grelha'), riscos = $('riscos'), cels = [];
-for (let i = 0; i < T * T; i++) { const s = document.createElement('span'); grelha.append(s); cels.push(s); }
+const grelha = $('grelha'), riscos = $('riscos');
 
 function abrir(n) {
   S.nivel = n; jogo = gerar(n);
@@ -97,7 +100,8 @@ function abrir(n) {
   for (const w in prog.f) if (!jogo.P.some(p => p.w === w)) { prog.f = {}; prog.h = {}; break; } // dicionário mudou
   sel = ancora = null;
   $('tNivel').textContent = 'NÍVEL ' + num(n);
-  jogo.G.flat().forEach((l, i) => cels[i].textContent = l);
+  grelha.style.setProperty('--n', T); riscos.setAttribute('viewBox', `0 0 ${T} ${T}`);
+  grelha.replaceChildren(riscos, ...jogo.G.flat().map(l => { const s = document.createElement('span'); s.textContent = l; return s; }));
   $('palavras').replaceChildren(...jogo.P.map(p => { const li = document.createElement('li'); li.textContent = p.w; p.li = li; return li; }));
   $('palavras').scrollTop = 0;
   desenhar(); guardar();
@@ -343,7 +347,7 @@ $('bForcar').onclick = async () => {
 /* ---------- ARRANQUE ---------- */
 abrir(Number.isSafeInteger(S.nivel) && S.nivel > 0 ? Math.min(S.nivel, aberto()) : 1);
 (async () => {
-  try { info = await (await fetch('version.json')).json(); } catch {}
+  try { info = await (await fetch('version.json')).json(); $('tVersao').textContent = info.versao; } catch {}
   try { await navigator.serviceWorker?.register('sw.js', {updateViaCache: 'none'}); } catch {}
   procurar(true);
 })();
