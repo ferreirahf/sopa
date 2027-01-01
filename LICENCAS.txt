@@ -8,3 +8,6 @@ Lista de palavras (words.js)
 
 Ordenação por frequência
   wordfreq, de Robyn Speer. Dados sob CC BY-SA 4.0. https://github.com/rspeer/wordfreq
+
+Fotografia de fundo (fundo.jpg)
+  Nebulosa de Orion, de Ana Mota. Todos os direitos reservados.
